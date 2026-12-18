@@ -18,8 +18,8 @@
 <h2>Загрузить изображение</h2><div class="sub">Поддерживаются JPG, PNG и WEBP. Изображение остаётся в этом окне и не отправляется на сервер.</div>
 <label class="drop" id="drop" for="file"><div><div class="uploadicon">↥</div><strong>Перетащи сюда фото графика</strong><span>или выбери изображение с устройства</span><button class="btn" type="button" id="choose">Выбрать файл</button></div></label>
 <input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-<div class="preview" id="preview"><img id="photo" alt="Предпросмотр загруженного графика"><div class="filemeta" id="filemeta"></div></div>
-<div class="result" id="result"><h3>Изображение загружено</h3><p>Предпросмотр готов. Автоматическое распознавание графика пока не подключено: для него нужна отдельная защищённая серверная часть с моделью компьютерного зрения. Эта страница не будет выдавать команды «вверх/вниз» или рекомендации для ставок.</p></div>
+<div class="preview" id="preview"><img id="photo" alt="Предпросмотр загруженного графика"><div class="filemeta" id="filemeta"></div><button class="btn" type="button" id="confirm">Подтвердить фото и начать разбор</button></div>
+<div class="result" id="result" aria-live="polite"><h3>Фото подтверждено</h3><p>Файл принят в учебный просмотр. Автоматическое распознавание графика ещё не подключено, поэтому сайт пока не может сам определить свечи или индикаторы. Ниже — что нужно проверить при ручном разборе:</p><div class="guide"><div class="item"><div class="num">✓</div><div><b>Видна ли шкала времени?</b><p>Проверь, что на снимке не обрезана нижняя часть графика.</p></div></div><div class="item"><div class="num">✓</div><div><b>Видна ли ценовая шкала?</b><p>Проверь правый край графика и подписи значений.</p></div></div><div class="item"><div class="num">✓</div><div><b>Чётко ли различимы свечи и индикаторы?</b><p>Если изображение размыто, сделай новый снимок с большим разрешением.</p></div></div></div></div>
 </div>
 <aside class="card"><h2>Что можно изучить на графике</h2><div class="sub">Пункты для спокойного учебного разбора</div>
 <div class="guide">
@@ -33,10 +33,11 @@
 <footer class="footer"><span>© 2026 TRADING SIGNALS · EDUCATIONAL TOOL</span><span>Не является торговым советником и не связан с брокерами.</span></footer>
 </main>
 <script>
-const input=document.getElementById('file'),drop=document.getElementById('drop'),preview=document.getElementById('preview'),photo=document.getElementById('photo'),meta=document.getElementById('filemeta'),result=document.getElementById('result');
+const input=document.getElementById('file'),drop=document.getElementById('drop'),preview=document.getElementById('preview'),photo=document.getElementById('photo'),meta=document.getElementById('filemeta'),result=document.getElementById('result'),confirmBtn=document.getElementById('confirm');
 document.getElementById('choose').addEventListener('click',e=>{e.preventDefault();input.click()});
-function loadFile(file){if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Выбери изображение JPG, PNG или WEBP.');return}if(file.size>12*1024*1024){alert('Файл слишком большой. Максимальный размер — 12 МБ.');return}const url=URL.createObjectURL(file);photo.onload=()=>URL.revokeObjectURL(url);photo.src=url;meta.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' МБ';preview.style.display='block';result.style.display='block'}
+function loadFile(file){if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Выбери изображение JPG, PNG или WEBP.');return}if(file.size>12*1024*1024){alert('Файл слишком большой. Максимальный размер — 12 МБ.');return}const url=URL.createObjectURL(file);photo.onload=()=>URL.revokeObjectURL(url);photo.src=url;meta.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' МБ';preview.style.display='block';result.style.display='none';confirmBtn.disabled=false;confirmBtn.textContent='Подтвердить фото и начать разбор';confirmBtn.style.opacity='1'}
 input.addEventListener('change',()=>loadFile(input.files[0]));
+confirmBtn.addEventListener('click',()=>{result.style.display='block';confirmBtn.textContent='Фото подтверждено';confirmBtn.disabled=true;confirmBtn.style.opacity='.7';result.scrollIntoView({behavior:'smooth',block:'nearest'});});
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
 drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
